@@ -23,6 +23,7 @@ import { storage_cost_questions } from './storage-cost'
 import { database_cost_questions } from './database-cost'
 import { network_cost_questions } from './network-cost'
 import { cost_tools_questions } from './cost-tools'
+import { cheatsheet_scenario_questions } from './cheatsheet-scenarios'
 
 export const ALL_QUESTIONS: Question[] = [
   ...seedQuestions,
@@ -49,6 +50,7 @@ export const ALL_QUESTIONS: Question[] = [
   ...database_cost_questions,
   ...network_cost_questions,
   ...cost_tools_questions,
+  ...cheatsheet_scenario_questions,
 ]
 
 export function getQuestionsByDomain(domain: Domain): Question[] {

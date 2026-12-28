@@ -1,8 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { CHEAT_SECTIONS } from '../../../data/cheatsheet'
+
+type Stats = Record<string, { asked: number; correct: number }>
+const STATS_KEY = 'aws-cheat-test-stats'
+
+function loadStats(): Stats {
+  try { return JSON.parse(localStorage.getItem(STATS_KEY) || '{}') } catch { return {} }
+}
+function recordAnswer(section: string, ok: boolean) {
+  const st = loadStats()
+  const cur = st[section] ?? { asked: 0, correct: 0 }
+  st[section] = { asked: cur.asked + 1, correct: cur.correct + (ok ? 1 : 0) }
+  localStorage.setItem(STATS_KEY, JSON.stringify(st))
+}
 
 interface Q {
   section: string
@@ -79,6 +92,8 @@ export default function CheatSheetTest() {
   const [pick, setPick] = useState<number | null>(null)
   const [score, setScore] = useState(0)
   const [missed, setMissed] = useState<Q[]>([])
+  const [stats, setStats] = useState<Stats>({})
+  useEffect(() => { setStats(loadStats()) }, [qs])
 
   const start = (ids = selected, n = count) => {
     const all = shuffle(generate(ids)).slice(0, n)
@@ -90,6 +105,8 @@ export default function CheatSheetTest() {
 
   if (!qs) {
     const available = generate(selected).length
+    const pct = (t: string) => Math.round((stats[t].correct / stats[t].asked) * 100)
+    const weak = CHEAT_SECTIONS.filter(x => !stats[x.title]?.asked || pct(x.title) < 70).map(x => x.id)
     return (
       <div className="space-y-6">
         <div>
@@ -109,6 +126,9 @@ export default function CheatSheetTest() {
                 <button key={s.id} onClick={() => toggle(s.id)}
                   className={`px-3 py-1.5 rounded-lg border-2 text-sm ${selected.includes(s.id) ? 'border-blue-500 bg-blue-50 text-blue-900' : 'border-gray-200 text-gray-600'}`}>
                   {s.title}
+                  {stats[s.title]?.asked ? (
+                    <span className={`ml-1.5 text-xs ${pct(s.title) < 70 ? 'text-red-600' : 'text-green-700'}`}>{pct(s.title)}%</span>
+                  ) : null}
                 </button>
               ))}
             </div>
@@ -126,6 +146,13 @@ export default function CheatSheetTest() {
             className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700 disabled:opacity-40">
             Start Test
           </button>
+          {weak.length > 0 && weak.length < CHEAT_SECTIONS.length && (
+            <button onClick={() => { setSelected(weak); start(weak) }}
+              className="w-full py-2.5 border-2 border-amber-400 bg-amber-50 text-amber-900 rounded-lg font-semibold text-sm hover:bg-amber-100">
+              Focus on weak / untested sections ({weak.length})
+            </button>
+          )}
+          <p className="text-xs text-gray-400 text-center">Percentages are your lifetime accuracy per section (red = under 70%), saved in this browser.</p>
           <Link href="/cheatsheet" className="block text-center text-sm text-gray-500 hover:text-gray-800">← Back to cheat sheet</Link>
         </div>
       </div>
@@ -166,6 +193,7 @@ export default function CheatSheetTest() {
   const choose = (i: number) => {
     if (answered) return
     setPick(i)
+    recordAnswer(q.section, i === q.answer)
     if (i === q.answer) setScore(s => s + 1)
     else setMissed(m => [...m, q])
   }
