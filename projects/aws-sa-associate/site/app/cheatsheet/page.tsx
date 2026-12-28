@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { AlertTriangle, ChevronRight } from 'lucide-react'
 import { CHEAT_SECTIONS } from '../../data/cheatsheet'
 import type { ContentBlock, TableBlock, BulletsBlock, TrapsBlock } from '../../data/cheatsheet'
@@ -87,6 +88,9 @@ export default function CheatSheetPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Cheat Sheet</h1>
         <p className="text-gray-500 text-sm mt-1">All high-value facts, decision tables, and exam traps in one place.</p>
+        <Link href="/cheatsheet/test" className="inline-block mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700">
+          Test me on the cheat sheet →
+        </Link>
       </div>
 
       <div className="flex gap-6">
