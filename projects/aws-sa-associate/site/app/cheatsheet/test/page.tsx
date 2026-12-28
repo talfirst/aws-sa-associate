@@ -39,14 +39,17 @@ function generate(sectionIds: string[]): Q[] {
           const pool = b.rows.map(r => r[c])
           b.rows.forEach(r => {
             if (!r[0] || !r[c]) return
+            if (/^(yes|no|none)$/i.test(r[c].trim())) return // trivial / guessable
             const built = build([], r[c], pool)
             if (!built) return
-            const head = b.headers[0] ? `${b.headers[0]}: ` : ''
+            const stem = b.headers[0]
+              ? `${b.title ?? s.title} — ${b.headers[0]}: “${r[0]}”. What is its “${b.headers[c]}”?`
+              : `${b.title ?? s.title} — ${b.headers[c]}: which describes “${r[0]}”?`
             out.push({
               section: s.title,
-              stem: `${b.title ?? s.title} — ${head}“${r[0]}”. What is its “${b.headers[c]}”?`,
+              stem,
               ...built,
-              explain: `${r[0]} → ${r[c]}`,
+              explain: `${b.headers[c] || s.title} · ${r[0]} → ${r[c]}`,
             })
           })
         }
